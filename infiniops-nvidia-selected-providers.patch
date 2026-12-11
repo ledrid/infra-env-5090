@@ -1,0 +1,35 @@
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -110,6 +110,8 @@
+ endif()
+ 
+ if(WITH_NVIDIA)
++    option(INFINI_OPS_NVIDIA_CUTLASS "Build optional INT8 and MoE CUTLASS providers" ON)
++    if(INFINI_OPS_NVIDIA_CUTLASS)
+     if(NOT TARGET nvidia::cutlass::cutlass)
+         find_package(NvidiaCutlass 4.4.1 EXACT CONFIG QUIET)
+     endif()
+@@ -148,6 +150,8 @@
+         add_library(nvidia::cutlass::cutlass ALIAS infiniops_cutlass_headers)
+     endif()
+ 
++    endif() # INFINI_OPS_NVIDIA_CUTLASS
++
+     set(NVIDIA_PATTERNS
+         "native/cuda/*.cc"
+         "native/cuda/*.cpp"
+@@ -185,8 +189,13 @@
+     endif()
+ 
+     target_compile_definitions(infiniops PUBLIC WITH_NVIDIA=1)
++    if(NOT INFINI_OPS_NVIDIA_CUTLASS)
++        list(FILTER NVIDIA_SOURCES EXCLUDE REGEX "/ops/(cutlass_scaled_mm|moe_fused_dense|get_cutlass_moe_mm_data)/")
++    endif()
+     target_sources(infiniops PRIVATE ${NVIDIA_SOURCES})
+-    target_link_libraries(infiniops PRIVATE nvidia::cutlass::cutlass)
++    if(INFINI_OPS_NVIDIA_CUTLASS)
++        target_link_libraries(infiniops PRIVATE nvidia::cutlass::cutlass)
++    endif()
+ 
+     target_link_libraries(infiniops PUBLIC CUDA::cudart CUDA::cublas CUDA::cublasLt CUDA::cuda_driver)
+ 

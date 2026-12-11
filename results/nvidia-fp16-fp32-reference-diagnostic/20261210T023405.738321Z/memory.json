@@ -1,0 +1,17 @@
+{
+  "note": "Whole-device memory delta includes weights, cache and runtime overhead; not a peak measurement",
+  "devices": [
+    {
+      "id": 0,
+      "total_bytes": 33711521792,
+      "free_before_load": 33007665152,
+      "free_after_load": 16480010240
+    },
+    {
+      "id": 1,
+      "total_bytes": 33711521792,
+      "free_before_load": 33030733824,
+      "free_after_load": 16503078912
+    }
+  ]
+}

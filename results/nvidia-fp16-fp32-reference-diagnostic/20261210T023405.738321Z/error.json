@@ -1,0 +1,4 @@
+{
+  "type": "AssertionError",
+  "error": "Correctness gate failed for batch=2, input=128"
+}

@@ -1,0 +1,31 @@
+{
+  "goal":"降低 Qwen3-14B FP16 在 RTX 5090 双卡 TP=2、batch=2、输入128、输出32 的端到端 Prefill 延迟。先分析该机器的原生源码及匹配的算子和 GPU 耗时证据，自主选择小范围 C++ 修改。保持完整模型、全部输入、FP16精度、因果注意力和原有回退语义。",
+  "model":"/data/infra-work/models/Qwen3-14B-FP16",
+  "dtype":"float16",
+  "reference_dtype":"float16",
+  "backend":"nvidia",
+  "reference_max_memory_gib":28,
+  "reference_device_map":"/data/infra-work/reference-device-map-14b.json",
+  "tp":2,
+  "cases":["2:128","1:128","1:512"],
+  "target_cases":["2:128"],
+  "output_tokens":32,
+  "check_tokens":32,
+  "warmups":3,
+  "repeats":9,
+  "max_attempts":3,
+  "max_absolute_error":0.25,
+  "max_relative_l2":0.01,
+  "minimum_ttft_improvement":0.05,
+  "maximum_ttft_regression":0.03,
+  "maximum_decode_regression":0.03,
+  "maximum_baseline_drift":0.05,
+  "allowed_files":[
+    "csrc/layers/causal_lm_templates/text_causal_lm.hpp",
+    "csrc/layers/linear/linear.cpp",
+    "csrc/layers/linear/linear.hpp",
+    "csrc/layers/attention/backends/static_attn.cpp",
+    "csrc/layers/attention/backends/static_attn.hpp",
+    "csrc/layers/mlp/mlp.cpp"
+  ]
+}

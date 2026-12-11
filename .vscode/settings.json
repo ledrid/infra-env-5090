@@ -1,0 +1,23 @@
+{
+  "python.defaultInterpreterPath": "/data/infra-env/bin/python",
+  "terminal.integrated.profiles.linux": {
+    "InfiniLM CUDA": {
+      "path": "/bin/bash",
+      "args": [
+        "--rcfile",
+        "/data/infra-work/.vscode/remote-shell-init.sh"
+      ]
+    }
+  },
+  "terminal.integrated.defaultProfile.linux": "InfiniLM CUDA",
+  "files.watcherExclude": {
+    "**/models/**": true,
+    "**/prefix/**": true,
+    "**/nccl-prefix/**": true
+  },
+  "search.exclude": {
+    "**/models/**": true,
+    "**/prefix/**": true,
+    "**/nccl-prefix/**": true
+  }
+}

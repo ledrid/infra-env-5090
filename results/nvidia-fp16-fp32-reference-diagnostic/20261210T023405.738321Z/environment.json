@@ -1,0 +1,59 @@
+{
+  "created_utc": "2026-12-10T02:01:18+00:00",
+  "python": "3.12.3 (main, Nov  6 2024, 18:32:19) [GCC 13.2.0]",
+  "platform": "Linux-5.15.0-187-generic-x86_64-with-glibc2.39",
+  "torch": "2.6.0a0+ecf3bae40a.nv25.01",
+  "cuda": "12.8",
+  "nccl_runtime": 22809,
+  "nccl_compile_headers": [
+    2,
+    25,
+    1
+  ],
+  "cuda_peer_access": false,
+  "driver": [
+    "610.43.02",
+    "610.43.02"
+  ],
+  "devices": [
+    {
+      "id": 0,
+      "name": "NVIDIA GeForce RTX 5090",
+      "capability": [
+        12,
+        0
+      ],
+      "total_memory": 33711521792
+    },
+    {
+      "id": 1,
+      "name": "NVIDIA GeForce RTX 5090",
+      "capability": [
+        12,
+        0
+      ],
+      "total_memory": 33711521792
+    }
+  ],
+  "sdk_build": {
+    "nvidia_architectures": "120",
+    "cxx11_abi": 1,
+    "cutlass_int8_moe_providers": false,
+    "native_flash": false,
+    "ninetoothed": false,
+    "torch_fallback": true,
+    "validation_scope": "Qwen3 dense development path; optional CUTLASS INT8/MoE, native flash and NineToothed excluded"
+  },
+  "patches": {
+    "infiniops-nvidia-selected-providers.patch": "bb9cc792777d4919372cbf52430977c5b7f95d4c9a9473863d14401d196db939"
+  },
+  "packages": {
+    "transformers": "4.57.6",
+    "accelerate": "1.12.0",
+    "tokenizers": "0.22.2",
+    "safetensors": "0.5.2",
+    "pybind11": "3.0.1"
+  },
+  "NVIDIA_TF32_OVERRIDE": "0",
+  "cache_min_length": 256
+}

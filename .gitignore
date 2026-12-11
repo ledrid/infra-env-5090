@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.so
+*.tar.gz
+models/
+prefix/
+build/
+wheels/
+logs/
+xmake-*
+
+# 二进制依赖 / 大文件
+nccl-prefix/
+*.so
+*.so.*
+*.a
+*.whl

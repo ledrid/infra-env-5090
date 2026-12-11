@@ -1,0 +1,131 @@
+{
+  "run_id": "20261210T022902.835054Z",
+  "created_utc": "2026-12-10T02:29:02.835376+00:00",
+  "practice_only": true,
+  "args": {
+    "model": "/data/infra-work/models/Qwen3-14B-FP16",
+    "results_root": "/data/infra-work/results/nvidia-14b-baseline",
+    "model_manifest": null,
+    "reference_dtype": "float16",
+    "backend": "nvidia",
+    "reference_max_memory_gib": null,
+    "reference_device_map": "/data/infra-work/reference-device-map-14b.json",
+    "max_absolute_error": 0.25,
+    "max_relative_l2": 0.01,
+    "tp": 2,
+    "suite": "staged",
+    "input_lengths": [
+      128,
+      512,
+      1024,
+      2048,
+      4096
+    ],
+    "batch_sizes": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "batch_input_length": 512,
+    "cases": [
+      "2:128",
+      "1:128",
+      "1:512"
+    ],
+    "output_tokens": 32,
+    "warmups": 3,
+    "repeats": 9,
+    "check_tokens": 32
+  },
+  "cases": [
+    {
+      "batch_size": 2,
+      "input_tokens_per_sequence": 128
+    },
+    {
+      "batch_size": 1,
+      "input_tokens_per_sequence": 128
+    },
+    {
+      "batch_size": 1,
+      "input_tokens_per_sequence": 512
+    }
+  ],
+  "model": "/data/infra-work/models/Qwen3-14B-FP16",
+  "device": "NVIDIA GeForce RTX 5090",
+  "backend": "nvidia",
+  "dtype": "float16",
+  "cache": "static",
+  "tp": 2,
+  "device_ids": [
+    0,
+    1
+  ],
+  "graph": false,
+  "reference": "Transformers eager float16",
+  "reference_tf32_allowed": null,
+  "nvidia_tf32_override": "0",
+  "workload": "offline synchronous equal-length batches, distinct rows, fixed output length, EOS ignored; synthetic repeated text",
+  "timing": "InferEngine.generate wall time, all participating HIP devices synchronized each token; includes dispatch/metadata/sampling; excludes load/tokenize/cache-reset/detokenize",
+  "decode_total_tokens_per_second": "batch*(output_tokens-1)/(last_completion-first_completion)",
+  "decode_per_sequence_tokens_per_second": "(output_tokens-1)/(last_completion-first_completion)",
+  "thresholds": {
+    "last_position_logits_max_abs": 0.25,
+    "relative_l2": 0.01,
+    "greedy_exact_tokens": 32
+  },
+  "cache_min_length": 256,
+  "memory": "Device-wide free-memory changes around engine construction/loading are recorded separately; not exact native allocator accounting",
+  "packages": {
+    "torch": "2.6.0a0+ecf3bae40a.nv25.1",
+    "transformers": "4.57.6",
+    "InfiniLM": "0.1.0"
+  },
+  "harness_sha256": "8be53dd32695f0fabec06c22f87793d492f6410376a23f9804c1472ba53515e2",
+  "reference_device_map": {
+    "model.embed_tokens": "0",
+    "model.norm": "1",
+    "lm_head": "1",
+    "model.layers.0": "0",
+    "model.layers.1": "0",
+    "model.layers.2": "0",
+    "model.layers.3": "0",
+    "model.layers.4": "0",
+    "model.layers.5": "0",
+    "model.layers.6": "0",
+    "model.layers.7": "0",
+    "model.layers.8": "0",
+    "model.layers.9": "0",
+    "model.layers.10": "0",
+    "model.layers.11": "0",
+    "model.layers.12": "0",
+    "model.layers.13": "0",
+    "model.layers.14": "0",
+    "model.layers.15": "0",
+    "model.layers.16": "0",
+    "model.layers.17": "0",
+    "model.layers.18": "0",
+    "model.layers.19": "0",
+    "model.layers.20": "1",
+    "model.layers.21": "1",
+    "model.layers.22": "1",
+    "model.layers.23": "1",
+    "model.layers.24": "1",
+    "model.layers.25": "1",
+    "model.layers.26": "1",
+    "model.layers.27": "1",
+    "model.layers.28": "1",
+    "model.layers.29": "1",
+    "model.layers.30": "1",
+    "model.layers.31": "1",
+    "model.layers.32": "1",
+    "model.layers.33": "1",
+    "model.layers.34": "1",
+    "model.layers.35": "1",
+    "model.layers.36": "1",
+    "model.layers.37": "1",
+    "model.layers.38": "1",
+    "model.layers.39": "1"
+  }
+}

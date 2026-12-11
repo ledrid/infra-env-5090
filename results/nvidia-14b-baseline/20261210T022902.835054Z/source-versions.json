@@ -1,0 +1,37 @@
+[
+  {
+    "path": ".",
+    "archive": "InfiniLM-main.zip",
+    "commit": "12cc072a5c061349d785da88df9c34c290a73664"
+  },
+  {
+    "path": "third_party/InfiniCore",
+    "archive": "InfiniCore-main.zip",
+    "commit": "08d972c62e35f6a3c117191927aca853bc151c4b"
+  },
+  {
+    "path": "third_party/InfiniCore/submodules/InfiniRT",
+    "archive": "InfiniRT.zip",
+    "commit": "c0810cfef8f4e4c00a3bc404c2831428ac37b9bc"
+  },
+  {
+    "path": "third_party/InfiniCore/submodules/InfiniOps",
+    "archive": "InfiniOps.zip",
+    "commit": "c630ee54ff68df315b15c6a112d13126842162b7"
+  },
+  {
+    "path": "third_party/InfiniCore/submodules/InfiniCCL",
+    "archive": "InfiniCCL.zip",
+    "commit": "93ed9b43d92361ae70a013d274814a9639765064"
+  },
+  {
+    "path": "third_party/json",
+    "archive": "json.zip",
+    "commit": "5ed07097faa6c50199c4a3b66e5ed37d4fbfccc2"
+  },
+  {
+    "path": "third_party/spdlog",
+    "archive": "spdlog.zip",
+    "commit": "88a0e07ad5bb3e2651cd5613530b3f06a15fc400"
+  }
+]

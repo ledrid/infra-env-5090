@@ -1,0 +1,36 @@
+{
+  "fixture_only": true,
+  "passed": true,
+  "cases": [
+    {
+      "batch": 1,
+      "input_tokens": 17,
+      "dtype": "float32",
+      "tp": 2,
+      "max_abs": 6.109476089477539e-07,
+      "relative_l2": 7.470409286725044e-07,
+      "exact_32_tokens": true,
+      "logits_shape": [
+        1,
+        1,
+        128
+      ],
+      "fixture_only": true
+    },
+    {
+      "batch": 2,
+      "input_tokens": 17,
+      "dtype": "float32",
+      "tp": 2,
+      "max_abs": 6.556510925292969e-07,
+      "relative_l2": 7.094913030414318e-07,
+      "exact_32_tokens": true,
+      "logits_shape": [
+        2,
+        17,
+        128
+      ],
+      "fixture_only": true
+    }
+  ]
+}
