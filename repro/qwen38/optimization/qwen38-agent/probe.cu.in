@@ -1,0 +1,36 @@
+#include <cuda_runtime.h>
+using DType = __nv_bfloat16;
+using namespace infini::ops::chunk_native_detail;
+
+extern "C" int probe(DType* q, DType* k, DType* v, float* g, float* beta,
+                     DType* state, int* indices, int* cu, DType* out,
+                     float* tmp, size_t n, bool shared) {
+  Layout layout{};
+  layout.T=n; layout.pool=3; layout.Hk=2; layout.ratio=3;
+  layout.indexed=true; layout.packed=true; layout.norm=true;
+  layout.s[0][1]=layout.s[1][1]=2*128;
+  layout.s[2][1]=layout.s[9][1]=6*128;
+  layout.s[0][2]=layout.s[1][2]=layout.s[2][2]=layout.s[9][2]=128;
+  layout.s[3][1]=layout.s[4][1]=6;
+  layout.s[3][2]=layout.s[4][2]=1;
+  layout.s[5][0]=6*128*128;
+  layout.s[5][1]=128*128;
+  layout.s[5][2]=128;
+  layout.s[5][3]=1;
+  auto status=cudaDeviceSynchronize();
+  if (status!=cudaSuccess) return status;
+  if (shared) {
+    constexpr int bytes=128*128*sizeof(float);
+    status=cudaFuncSetAttribute(kernel<DType,float,128,true>,
+                                cudaFuncAttributeMaxDynamicSharedMemorySize,bytes);
+    if (status!=cudaSuccess) return status;
+    kernel<DType,float,128,true><<<dim3(1,6),128,bytes>>>(
+        nullptr,q,k,v,g,beta,state,cu,indices,indices+1,out,nullptr,layout);
+  } else {
+    kernel<DType,float,128><<<dim3(1,6),128>>>(
+        tmp,q,k,v,g,beta,state,cu,indices,indices+1,out,nullptr,layout);
+  }
+  status=cudaGetLastError();
+  if (status!=cudaSuccess) return status;
+  return cudaDeviceSynchronize();
+}

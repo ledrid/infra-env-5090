@@ -1,0 +1,14 @@
+{
+  "status": "EDGE_RUNTIME_VALIDATION_PENDING",
+  "official_model_id": "Qwen/Qwen3.8-27B",
+  "official_precision": "W4 (task 2 edge weights)",
+  "edge_weight_bits": 4,
+  "edge_quantization_format": null,
+  "edge_hardware": null,
+  "edge_os": null,
+  "resource_limits": null,
+  "network_and_planner_policy": null,
+  "development_reference": {"model": "Qwen/Qwen3-14B", "precision": "float32", "device": "BW", "tp": 2},
+  "validated_device_adapter": "hygon",
+  "other_device_adapters_validated": false
+}

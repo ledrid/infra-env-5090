@@ -1,0 +1,3 @@
+{
+  "command": ["${MODEL_SERVER_EXECUTABLE}", "${MODEL_SERVER_ENTRYPOINT}", "--model", "${CODE_MODEL_PATH}", "--host", "127.0.0.1", "--port", "8001"]
+}

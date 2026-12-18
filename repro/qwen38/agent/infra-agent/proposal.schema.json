@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "action": {"type":"string","enum":["propose_patch","read_files","stop"]},
+    "files": {"type":"array","items":{"type":"string"}},
+    "hypothesis": {"type": "string"},
+    "evidence": {"type": "array", "items": {"type": "string"}},
+    "expected_effect": {"type": "string"},
+    "risks": {"type": "array", "items": {"type": "string"}},
+    "edits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {"type": "string"},
+          "old": {"type": "string"},
+          "new": {"type": "string"}
+        },
+        "required": ["path", "old", "new"]
+      }
+    }
+  },
+  "required": ["action","files","hypothesis", "evidence", "expected_effect", "risks", "edits"]
+}

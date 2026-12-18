@@ -1,0 +1,29 @@
+{
+  "contest_model": "Qwen/Qwen3.8-27B",
+  "nvidia_bf16": {
+    "role": "development_baseline",
+    "device": "dual RTX 5090",
+    "model_path": "/data/models/Qwen3.8-27B",
+    "dtype": "bfloat16",
+    "tensor_parallel": 2,
+    "batch": 1,
+    "kv_block_size": 256,
+    "attention": "paged-attn",
+    "graph_compiling": false,
+    "input_output_tokens": [[128, 64], [1024, 64]]
+  },
+  "nvidia_awq": {
+    "role": "development_validation",
+    "device": "dual RTX 5090",
+    "checkpoint": "derikn/Qwen3.8-27B-AWQ-INT4",
+    "revision": "a87d52c2c58e104304a687728121e937b3d4cb61",
+    "model_path": "/data/models/Qwen3.8-27B/Qwen3.8-27B-AWQ-INT4/model",
+    "weight_bits": 4,
+    "activation_dtype": "float16",
+    "backend": "Marlin",
+    "tensor_parallel": 2,
+    "batch": 1,
+    "kv_block_size": 256,
+    "input_output_tokens": [[128, 16], [1024, 16]]
+  }
+}

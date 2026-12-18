@@ -1,0 +1,24 @@
+export INFINILM_WORK_ROOT=${INFINILM_WORK_ROOT:-/data/infra-work}
+export INFINILM_SCRATCH_ROOT=${INFINILM_SCRATCH_ROOT:-${INFINILM_WORK_ROOT%/*}/infra-build}
+export INFINILM_OPS_CONFIG=$INFINILM_WORK_ROOT/ops-nvidia.json
+export INFINILM_CACHE_MIN_LENGTH=256
+export NVIDIA_TF32_OVERRIDE=0
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+export INFINILM_VENV=${INFINILM_VENV:-${INFINILM_WORK_ROOT%/*}/infra-env}
+export INFINILM_CACHE_ROOT=${INFINILM_CACHE_ROOT:-${INFINILM_WORK_ROOT%/*}/infra-cache}
+source "$INFINILM_VENV/bin/activate"
+export INFINI_ROOT=$INFINILM_WORK_ROOT/prefix
+export INFINI_RT_ROOT=$INFINI_ROOT
+export CUDA_HOME=/usr/local/cuda
+export CUDA_PATH=$CUDA_HOME
+export PATH="$INFINILM_WORK_ROOT/tools/xmake/bin:$CUDA_HOME/bin:$PATH"
+export TORCH_LIB="$(python -c 'import torch,pathlib;print(pathlib.Path(torch.__file__).parent/"lib")')"
+export NCCL_PREFIX=$INFINILM_WORK_ROOT/nccl-prefix
+export LD_LIBRARY_PATH="$INFINI_ROOT/lib:$NCCL_PREFIX/lib:$CUDA_HOME/lib64:$TORCH_LIB:${LD_LIBRARY_PATH:-}"
+export CMAKE_PREFIX_PATH="$INFINI_ROOT:$(python -c 'import torch;print(torch.utils.cmake_prefix_path)'):${CMAKE_PREFIX_PATH:-}"
+export INFINILM_CXX11_ABI=1
+export XMAKE_ROOT=y
+export PYBIND11_INCLUDE="$(python -c 'import pybind11;print(pybind11.get_include())')"
+export PYTHON_INCLUDE_DIR="$(python -c 'import sysconfig;print(sysconfig.get_path("include"))')"
+export HF_HOME=$INFINILM_CACHE_ROOT/huggingface
+export TMPDIR=$INFINILM_CACHE_ROOT

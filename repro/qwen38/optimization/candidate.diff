@@ -1,0 +1,123 @@
+diff -ru /data/benchmarks/infinilm-qwen38/agent-shared-vsuOFKCW/original/chunk_gated_delta_rule_legacy_kernel.cuh /data/benchmarks/infinilm-qwen38/agent-shared-vsuOFKCW/modified/chunk_gated_delta_rule_legacy_kernel.cuh
+--- /data/benchmarks/infinilm-qwen38/agent-shared-vsuOFKCW/original/chunk_gated_delta_rule_legacy_kernel.cuh	2026-12-17 14:36:40.571420749 +0000
++++ /data/benchmarks/infinilm-qwen38/agent-shared-vsuOFKCW/modified/chunk_gated_delta_rule_legacy_kernel.cuh	2026-12-17 14:36:40.607423325 +0000
+@@ -55,7 +55,7 @@
+ }
+ 
+ template <typename Tdata, typename Tgate, typename Tcompute, size_t Dk,
+-          size_t Dv, size_t NUM_THREADS>
++          size_t Dv, size_t NUM_THREADS, bool Shared = false>
+ __device__ void chunkGatedDeltaRuleRecurrentKernel(
+     Tcompute* state_workspace, Tdata* out, Tdata* initial_state,
+     Tdata* final_state, const Tdata* q, const Tdata* k, const Tdata* v,
+@@ -138,7 +138,7 @@
+        static_cast<ptrdiff_t>(value_head_idx)) *
+       static_cast<ptrdiff_t>(Dk * Dv);
+ 
+-  Tcompute* state_local = state_workspace + workspace_block;
++  Tcompute* state_local = Shared ? state_workspace : state_workspace + workspace_block;
+   __shared__ Tcompute q_vec[Dk];
+   __shared__ Tcompute k_vec[Dk];
+   __shared__ Tcompute v_new[Dv];
+diff -ru /data/benchmarks/infinilm-qwen38/agent-shared-vsuOFKCW/original/kernel.h /data/benchmarks/infinilm-qwen38/agent-shared-vsuOFKCW/modified/kernel.h
+--- /data/benchmarks/infinilm-qwen38/agent-shared-vsuOFKCW/original/kernel.h	2026-12-17 14:36:40.571420749 +0000
++++ /data/benchmarks/infinilm-qwen38/agent-shared-vsuOFKCW/modified/kernel.h	2026-12-17 14:36:40.607423325 +0000
+@@ -4,6 +4,9 @@
+ #include <cuda_runtime.h>
+ 
+ #include <climits>
++#include <cstdio>
++#include <cstdlib>
++#include <cstring>
+ 
+ #include "base/chunk_gated_delta_rule.h"
+ #include "chunk_gated_delta_rule_legacy_kernel.cuh"
+@@ -19,7 +22,7 @@
+   bool cu_i64, initial_i64, final_i64, norm, indexed, packed;
+   size_t T, pool, Hk, ratio;
+ };
+-template <typename Data, typename Gate, size_t D>
++template <typename Data, typename Gate, size_t D, bool Shared = false>
+ __global__ void kernel(float* workspace, const Data* q, const Data* k,
+                        const Data* v, const Gate* g, const Gate* beta,
+                        Data* state, const void* cu, const void* initial_indices,
+@@ -27,8 +30,9 @@
+                        Layout p) {
+   // q/k/v/out have a contiguous last axis, so only their first three strides
+   // are passed. Initial/final state uses all axes of [pool,Hv,Dv,Dk].
+-  chunkGatedDeltaRuleRecurrentKernel<Data, Gate, float, D, D, D>(
+-      workspace, out, state, final_state, q, k, v, g, beta, cu, initial_indices,
++  extern __shared__ float shared_state[];
++  chunkGatedDeltaRuleRecurrentKernel<Data, Gate, float, D, D, D, Shared>(
++      Shared ? shared_state : workspace, out, state, final_state, q, k, v, g, beta, cu, initial_indices,
+       final_indices, p.cu_i64, p.initial_i64, p.final_i64, p.norm, p.packed,
+       p.indexed, p.T, p.pool, p.Hk, p.ratio, p.s[9][0], p.s[9][1], p.s[9][2],
+       p.s[5][0], p.s[5][1], p.s[5][2], p.s[5][3], p.s[10][0], p.s[10][1],
+@@ -130,6 +134,40 @@
+   }
+ 
+  private:
++  static bool SharedRequested() {
++    const char* value = std::getenv("INFINIOPS_CHUNK_DELTA_SHARED");
++    return value && std::strcmp(value, "1") == 0;
++  }
++
++  template <typename Data, typename Gate, size_t D>
++  bool CanUseShared() const {
++    if constexpr (D != 128) {
++      return false;
++    } else {
++      // Keep attribute changes out of graph capture and leave short decode
++      // workloads and unsupported devices on the original implementation.
++      if (!SharedRequested() || T_ <= 1) return false;
++      cudaStreamCaptureStatus capture = cudaStreamCaptureStatusNone;
++      if (cudaStreamIsCapturing(static_cast<cudaStream_t>(stream_), &capture)
++              != cudaSuccess || capture != cudaStreamCaptureStatusNone)
++        return false;
++      constexpr int bytes = D * D * sizeof(float);
++      auto fn = chunk_native_detail::kernel<Data, Gate, D, true>;
++      int limit = 0;
++      cudaFuncAttributes attributes{};
++      if (cudaDeviceGetAttribute(&limit, cudaDevAttrMaxSharedMemoryPerBlockOptin,
++                                 device_.index()) != cudaSuccess ||
++          cudaFuncGetAttributes(&attributes, fn) != cudaSuccess ||
++          limit < bytes || attributes.sharedSizeBytes > size_t(limit - bytes))
++        return false;
++      const auto status = cudaFuncSetAttribute(
++          fn, cudaFuncAttributeMaxDynamicSharedMemorySize, bytes);
++      if (status != cudaSuccess)
++        throw std::runtime_error("chunk delta shared-memory opt-in failed");
++      return true;
++    }
++  }
++
+   size_t bytes_{0};
+   chunk_native_detail::Layout p_{};
+   void CheckDevice() const {
+@@ -169,6 +207,26 @@
+     };
+     dim3 grid(static_cast<unsigned int>(B_), static_cast<unsigned int>(Hv_), 1);
+     const auto stream = static_cast<cudaStream_t>(stream_ ? stream_ : nullptr);
++    if constexpr (D == 128) {
++      if (CanUseShared<Data, Gate, D>()) {
++        static thread_local bool reported = false;
++        if (!reported) {
++          std::fprintf(stderr, "CHUNK_DELTA_SHARED_SELECTED device=%d\n",
++                       device_.index());
++          reported = true;
++        }
++        chunk_native_detail::kernel<Data, Gate, D, true>
++            <<<grid, D, D * D * sizeof(float), stream>>>(
++                nullptr, static_cast<const Data*>(ptr(0)),
++                static_cast<const Data*>(ptr(1)),
++                static_cast<const Data*>(ptr(2)),
++                static_cast<const Gate*>(ptr(3)),
++                static_cast<const Gate*>(ptr(4)),
++                static_cast<Data*>(ptr(5)), ptr(6), ptr(7), ptr(8),
++                static_cast<Data*>(ptr(9)), static_cast<Data*>(ptr(10)), p_);
++        return;
++      }
++    }
+     chunk_native_detail::kernel<Data, Gate, D><<<grid, D, 0, stream>>>(
+         static_cast<float*>(workspace_), static_cast<const Data*>(ptr(0)),
+         static_cast<const Data*>(ptr(1)), static_cast<const Data*>(ptr(2)),

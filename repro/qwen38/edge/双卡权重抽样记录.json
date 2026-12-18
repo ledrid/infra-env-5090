@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-16",
+  "base_model": "Qwen/Qwen3.8-27B",
+  "base_revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+  "sample_checkpoint": "derikn/Qwen3.8-27B-AWQ-INT4",
+  "sample_revision": "a87d52c2c58e104304a687728121e937b3d4cb61",
+  "devices": ["BW", "BW"],
+  "bytes_per_device": 68702699520,
+  "torch": "2.9.0",
+  "transformers": "4.57.6",
+  "layer": "model.language_model.layers.0.mlp.gate_proj",
+  "input_channels": [0, 128],
+  "output_channels": [0, 8],
+  "probe": "Unpack one AWQ group on each GPU and multiply in FP32 against a scalar CPU calculation on the same quantized values",
+  "max_abs": {"device_0": {"m1": 0.0, "m16": 0.0}, "device_1": {"m1": 0.0, "m16": 0.0}},
+  "remote_result": "/root/private_data/infinilm-work/qwen38-27b/projection-check.json",
+  "full_model_loaded": false,
+  "prefill_decode_measured": false,
+  "old_model_files_deleted": 0
+}

@@ -1,0 +1,5 @@
+64391cfec73fc5a25932b2c0c2fb3b4d9f97af001164e5220af21049fc17e04e  flash-attention.tar.gz
+f2a3a9df5e6f010c8b02716aa2644a6f071827fafa606fac5f5241cab6a1ab56  flash-cutlass.tar.gz
+1d7ce42598cd7d4c66b8cfeba577d2519c46f5a80819dfdd44e97d99ca7566db  infinilm-pinned-sources.tar.gz
+d8f3d663347dff35ea8123d3eb570f67d2dd6c4258ee8b8a8ec2996c42ada678  vllm-marlin-pinned.tar.gz
+8c22d5e30632157fa0d19a1fc1dc64ff6009f08bc3d3ea6a5847444c22e77b97  xmake-v3.1.3.gz.run

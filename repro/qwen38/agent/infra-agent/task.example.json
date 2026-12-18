@@ -1,0 +1,18 @@
+{
+  "goal": "降低 Qwen3-14B FP32 在 BW 双卡 TP=2 静态 KV Cache 路径的 Prefill 延迟。分析源码及当前性能基线，自主选择一个小范围 C++ 优化，保持完整因果注意力语义与原有回退路径。",
+  "model": "/root/private_data/infinilm-work/models/Qwen3-14B-FP32",
+  "tp": 2,
+  "cases": ["1:512"],
+  "output_tokens": 32,
+  "check_tokens": 32,
+  "warmups": 2,
+  "repeats": 5,
+  "max_attempts": 3,
+  "minimum_ttft_improvement": 0.05,
+  "maximum_decode_regression": 0.03,
+  "maximum_baseline_drift": 0.05,
+  "allowed_files": [
+    "csrc/layers/attention/backends/static_attn.cpp",
+    "csrc/layers/attention/backends/static_attn.hpp"
+  ]
+}

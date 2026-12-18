@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "workspace_root": "${INFINILM_WORK_ROOT}",
+  "repo": "${INFINILM_SOURCE}",
+  "scratch_root": "${INFINILM_SCRATCH_ROOT}",
+  "model": "${INFINILM_MODEL_PATH}",
+  "execution": "local",
+  "planner": {
+    "provider": "openai_compatible",
+    "base_url": "${AGENT_API_BASE}",
+    "model": "${AGENT_CODE_MODEL}",
+    "api_key_env": "AGENT_API_KEY",
+    "response_format": "json_schema",
+    "max_completion_tokens": 8192
+  }
+}

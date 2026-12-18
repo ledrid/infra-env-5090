@@ -1,0 +1,22 @@
+{
+  "goal": "在已保留的Qwen3-14B FP32双卡优化版本上，降低1×512 Prefill TTFT，并保护1×128已有收益。根据真实失败反馈持续尝试不同小范围C++方案，必要时请求源码或日志；不预置补丁，不更换精度、负载或门槛。",
+  "model": "/root/private_data/infinilm-work/models/Qwen3-14B-FP32",
+  "tp": 2,
+  "cases": ["1:512", "1:128"],
+  "target_cases": ["1:512"],
+  "output_tokens": 32,
+  "check_tokens": 32,
+  "warmups": 2,
+  "repeats": 5,
+  "max_attempts": 2,
+  "minimum_ttft_improvement": 0.05,
+  "maximum_ttft_regression": 0.03,
+  "maximum_decode_regression": 0.03,
+  "maximum_baseline_drift": 0.05,
+  "allowed_files": [
+    "csrc/layers/linear/fused_linear.cpp",
+    "csrc/layers/linear/fused_linear.hpp",
+    "csrc/layers/attention/backends/static_attn.cpp",
+    "csrc/layers/attention/backends/static_attn.hpp"
+  ]
+}
